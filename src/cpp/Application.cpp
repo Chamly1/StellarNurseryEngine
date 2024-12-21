@@ -1,22 +1,32 @@
 #include "Application.hpp"
 
-void Application::loadModels() {
+void Application::loadSceneObject2D() {
 	std::vector<Vertex> vertices{
 		{{0.0, -0.5}, {1.0, 0.0, 0.0}},
 		{{0.5, 0.5}, {0.0, 1.0, 0.0}},
 		{{-0.5, 0.5}, {0.0, 0.0, 1.0}}
 	};
 
-	mModel = std::make_unique<Model>(mDevice, vertices);
+	std::shared_ptr<Model> model = std::make_shared<Model>(mDevice, vertices);
+
+	mSceneObject2D = std::make_unique<SceneObject2D>();
+	mSceneObject2D->model = model;
+	mSceneObject2D->color = glm::vec3(1.f, 0.f, 0.f);
+	mSceneObject2D->transform = Transform2D();
 }
 
 void Application::createPipelineLayout() {
+	VkPushConstantRange pushConstantRange{};
+	pushConstantRange.stageFlags = VK_SHADER_STAGE_VERTEX_BIT; // | VK_SHADER_STAGE_FRAGMENT_BIT
+	pushConstantRange.offset = 0;
+	pushConstantRange.size = sizeof(glm::mat4);
+
 	VkPipelineLayoutCreateInfo pipelineLayoutInfo{};
 	pipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
 	pipelineLayoutInfo.setLayoutCount = 0;
 	pipelineLayoutInfo.pSetLayouts = nullptr;
-	pipelineLayoutInfo.pushConstantRangeCount = 0;
-	pipelineLayoutInfo.pPushConstantRanges = nullptr;
+	pipelineLayoutInfo.pushConstantRangeCount = 1;
+	pipelineLayoutInfo.pPushConstantRanges = &pushConstantRange;
 
 	if (vkCreatePipelineLayout(mDevice.device(), &pipelineLayoutInfo, nullptr, &mPipelineLayout) != VK_SUCCESS) {
 		throw std::runtime_error("Failed to create pipeline layout!");
@@ -86,8 +96,14 @@ void Application::recordCommandBuffer(VkCommandBuffer commandBuffer, uint32_t im
 	scissor.extent = mSwapChain.getSwapChainExtent();
 	vkCmdSetScissor(mCommandBuffer, 0, 1, &scissor);*/
 
-	mModel->bind(commandBuffer);
-	mModel->draw(commandBuffer);
+	mSceneObject2D->model->bind(commandBuffer);
+
+	mSceneObject2D->transform.rotation = 1.f;
+
+	glm::mat4 modelMatrix = mSceneObject2D->transform.calculateModelMatrix();
+	vkCmdPushConstants(commandBuffer, mPipelineLayout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(modelMatrix), &modelMatrix);
+	
+	mSceneObject2D->model->draw(commandBuffer);
 	vkCmdEndRenderPass(commandBuffer);
 
 	if (vkEndCommandBuffer(commandBuffer) != VK_SUCCESS) {
@@ -115,7 +131,7 @@ void Application::drawFrame() {
 }
 
 Application::Application() {
-	loadModels();
+	loadSceneObject2D();
 	createPipelineLayout();
 	createPipeline();
 	createCommandBuffers();

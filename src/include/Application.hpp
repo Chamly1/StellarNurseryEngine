@@ -6,6 +6,7 @@
 #include "SwapChain.hpp"
 #include "Pipeline.hpp"
 #include "Model.hpp"
+#include "SceneObject2D.hpp"
 
 #include <memory>
 
@@ -24,9 +25,9 @@ private:
 	VkPipelineLayout mPipelineLayout;
 	std::vector<VkCommandBuffer> mCommandBuffers;
 
-	std::unique_ptr<Model> mModel;
+	std::unique_ptr<SceneObject2D> mSceneObject2D;
 
-	void loadModels();
+	void loadSceneObject2D();
 	void createPipelineLayout();
 	void createPipeline();
 	void createCommandBuffers();

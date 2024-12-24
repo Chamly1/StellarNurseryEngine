@@ -9,14 +9,15 @@
 #include <memory>
 
 struct PipelineConfigInfo {
-	VkViewport viewport;
-	VkRect2D scissor;
+	VkPipelineViewportStateCreateInfo viewportInfo;
 	VkPipelineInputAssemblyStateCreateInfo inputAssemblyInfo;
 	VkPipelineRasterizationStateCreateInfo rasterizationInfo;
 	VkPipelineMultisampleStateCreateInfo multisampleInfo;
 	VkPipelineColorBlendAttachmentState colorBlendAttachment;
 	VkPipelineColorBlendStateCreateInfo colorBlendInfo;
 	VkPipelineDepthStencilStateCreateInfo depthStencilInfo;
+	std::vector<VkDynamicState> dynamicStateEnables;
+	VkPipelineDynamicStateCreateInfo dynamicStateInfo;
 	VkPipelineLayout pipelineLayout = nullptr;
 	VkRenderPass renderPass = nullptr;
 	uint32_t subpass = 0;
@@ -48,7 +49,7 @@ public:
 
 	void bind(VkCommandBuffer commandBuffer);
 
-	static std::unique_ptr<PipelineConfigInfo> getDefaultPipelineConfigInfo(uint32_t width, uint32_t height);
+	static void getDefaultPipelineConfigInfo(PipelineConfigInfo& configInfo);
 
 	Pipeline(const Pipeline& other) = delete;
 	Pipeline& operator=(const Pipeline& other) = delete;

@@ -3,7 +3,7 @@
 
 #include "Window.hpp"
 #include "Device.hpp"
-#include "SwapChain.hpp"
+#include "Renderer.hpp"
 #include "Pipeline.hpp"
 #include "Model.hpp"
 #include "SceneObject2D.hpp"
@@ -19,22 +19,17 @@ private:
 
 	Window mWindow{ WIDTH, HEIGHT, APPLICATION_NAME };
 	Device mDevice{ mWindow };
-	SwapChain mSwapChain{ mDevice, mWindow.getExtent() };
-	std::unique_ptr<Pipeline> mPipeline;
+	Renderer mRenderer{ mWindow, mDevice };
 
+	std::unique_ptr<Pipeline> mPipeline;
 	VkPipelineLayout mPipelineLayout;
-	std::vector<VkCommandBuffer> mCommandBuffers;
 
 	std::unique_ptr<SceneObject2D> mSceneObject2D;
 
 	void loadSceneObject2D();
 	void createPipelineLayout();
 	void createPipeline();
-	void createCommandBuffers();
-
-	void recordCommandBuffer(VkCommandBuffer commandBuffer, uint32_t imageIndex);
-
-	void drawFrame();
+	void renderSceneObject2D(VkCommandBuffer commandBuffer);
 
 public:
 	Application();

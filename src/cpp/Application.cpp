@@ -1,74 +1,38 @@
 #include "Application.hpp"
+#include "PipelineManager2D.hpp"
 
 void Application::loadSceneObject2D() {
+
 	std::vector<Vertex> vertices{
-		{{0.0, -0.5}, {1.0, 0.0, 0.0}},
-		{{0.5, 0.5}, {0.0, 1.0, 0.0}},
-		{{-0.5, 0.5}, {0.0, 0.0, 1.0}}
+		{{0.0, - (1.f / glm::sqrt(3.f))}, {1.0, 0.0, 0.0}},
+		{{0.5, 1.f / (2.f * glm::sqrt(3.f))}, {0.0, 1.0, 0.0}},
+		{{-0.5, 1.f / (2.f * glm::sqrt(3.f))}, {0.0, 0.0, 1.0}}
 	};
 
 	std::shared_ptr<Model> model = std::make_shared<Model>(mDevice, vertices);
 
-	mSceneObject2D = std::make_unique<SceneObject2D>();
-	mSceneObject2D->model = model;
-	mSceneObject2D->color = glm::vec3(1.f, 0.f, 0.f);
-	mSceneObject2D->transform = Transform2D();
-}
+	SceneObject2D sceneObject2D{};
+	sceneObject2D.model = model;
+	sceneObject2D.color = glm::vec3(1.f, 0.f, 0.f);
+	sceneObject2D.transform = Transform2D();
 
-void Application::createPipelineLayout() {
-	VkPushConstantRange pushConstantRange{};
-	pushConstantRange.stageFlags = VK_SHADER_STAGE_VERTEX_BIT; // | VK_SHADER_STAGE_FRAGMENT_BIT
-	pushConstantRange.offset = 0;
-	pushConstantRange.size = sizeof(glm::mat4);
-
-	VkPipelineLayoutCreateInfo pipelineLayoutInfo{};
-	pipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-	pipelineLayoutInfo.setLayoutCount = 0;
-	pipelineLayoutInfo.pSetLayouts = nullptr;
-	pipelineLayoutInfo.pushConstantRangeCount = 1;
-	pipelineLayoutInfo.pPushConstantRanges = &pushConstantRange;
-
-	if (vkCreatePipelineLayout(mDevice.device(), &pipelineLayoutInfo, nullptr, &mPipelineLayout) != VK_SUCCESS) {
-		throw std::runtime_error("Failed to create pipeline layout!");
-	}
-}
-
-void Application::createPipeline() {
-	PipelineConfigInfo pipelineConfig{};
-	Pipeline::getDefaultPipelineConfigInfo(pipelineConfig);
-	pipelineConfig.renderPass = mRenderer.getSwapChainRenderPass();
-	pipelineConfig.pipelineLayout = mPipelineLayout;
-
-	mPipeline = std::make_unique<Pipeline>(
-		mDevice,
-		"./resources/shaders/triangle.vert.spv",
-		"./resources/shaders/triangle.frag.spv",
-		pipelineConfig);
-}
-
-void Application::renderSceneObject2D(VkCommandBuffer commandBuffer) {
-	mPipeline->bind(commandBuffer);
-	mSceneObject2D->model->bind(commandBuffer);
-	mSceneObject2D->transform.rotation = 1.f;
-
-	glm::mat4 modelMatrix = mSceneObject2D->transform.calculateModelMatrix();
-	vkCmdPushConstants(commandBuffer, mPipelineLayout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(modelMatrix), &modelMatrix);
-	
-	mSceneObject2D->model->draw(commandBuffer);
+	mSceneObject2Ds.push_back(std::move(sceneObject2D));
 }
 
 Application::Application() {
 	loadSceneObject2D();
-	createPipelineLayout();
-	createPipeline();
 }
 
 Application::~Application() {
-	vkDestroyPipelineLayout(mDevice.device(), mPipelineLayout, nullptr);
+
 }
 
 void Application::run() {
+	// TODO: should it be created here, or be a class' field?
+	PipelineManager2D pipelineManager2D(mDevice, mRenderer.getSwapChainRenderPass());
+
 	while (!mWindow.shouldClose()) {
+		// TODO: move to the Window class?
 		glfwPollEvents();
 		
 		if (VkCommandBuffer commandBuffer = mRenderer.beginFrame()) {
@@ -79,7 +43,7 @@ void Application::run() {
 			// reflection, shadows and post processing effects
 
 			mRenderer.beginSwapChainRenderPass(commandBuffer);
-			renderSceneObject2D(commandBuffer);
+			pipelineManager2D.render(commandBuffer, mSceneObject2Ds);
 			mRenderer.endSwapChainRenderPass(commandBuffer);
 			mRenderer.endFrame();
 		}

@@ -5,6 +5,7 @@
 
 #include "glm/glm.hpp"
 
+// TODO: rename to Vertex2D?
 struct Vertex {
 	glm::vec2 position;
 	glm::vec3 color;

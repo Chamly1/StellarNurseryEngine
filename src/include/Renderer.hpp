@@ -12,6 +12,7 @@ class Renderer {
 private:
 	Window& mWindow;
 	Device& mDevice;
+	// TODO: should it be unique_prt? Is it to facilitate window resizing handling?
 	std::unique_ptr<SwapChain> mSwapChain;
 	std::vector<VkCommandBuffer> mCommandBuffers;
 

@@ -22,6 +22,7 @@ void App::initWindow() {
 
 void App::createGraphicsPipeline() {
 	
+	// TODO: can be deleted, already used in getDefaultPipelineConfigInfo()
 	std::vector<VkDynamicState> dynamicStates = {
 		VK_DYNAMIC_STATE_VIEWPORT,
 		VK_DYNAMIC_STATE_SCISSOR

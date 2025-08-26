@@ -26,11 +26,11 @@ public:
 	Transform2D transform;
 	
 	SceneObject2D() = default;
+	SceneObject2D(SceneObject2D&& other) = default;
+	SceneObject2D& operator=(SceneObject2D&& other) = default;
 
 	SceneObject2D(const SceneObject2D& other) = delete;
 	SceneObject2D& operator=(const SceneObject2D& other) = delete;
-	SceneObject2D(SceneObject2D&& other) = delete;
-	SceneObject2D& operator=(SceneObject2D&& other) = delete;
 };
 
 #endif // SCENEOBJECT2D_HPP

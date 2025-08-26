@@ -4,11 +4,9 @@
 #include "Window.hpp"
 #include "Device.hpp"
 #include "Renderer.hpp"
-#include "Pipeline.hpp"
-#include "Model.hpp"
 #include "SceneObject2D.hpp"
 
-#include <memory>
+#include <vector>
 
 class Application {
 private:
@@ -21,15 +19,9 @@ private:
 	Device mDevice{ mWindow };
 	Renderer mRenderer{ mWindow, mDevice };
 
-	std::unique_ptr<Pipeline> mPipeline;
-	VkPipelineLayout mPipelineLayout;
-
-	std::unique_ptr<SceneObject2D> mSceneObject2D;
+	std::vector<SceneObject2D> mSceneObject2Ds;
 
 	void loadSceneObject2D();
-	void createPipelineLayout();
-	void createPipeline();
-	void renderSceneObject2D(VkCommandBuffer commandBuffer);
 
 public:
 	Application();

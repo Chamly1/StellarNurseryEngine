@@ -96,8 +96,10 @@ void Pipeline::getDefaultPipelineConfigInfo(PipelineConfigInfo& configInfo) {
 
 	configInfo.viewportInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO;
 	configInfo.viewportInfo.viewportCount = 1;
+	// using dynamic viewport state
 	configInfo.viewportInfo.pViewports = nullptr;
 	configInfo.viewportInfo.scissorCount = 1;
+	// using dynamic scissor state
 	configInfo.viewportInfo.pScissors = nullptr;
 
 	configInfo.inputAssemblyInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;

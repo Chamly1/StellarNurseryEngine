@@ -6,7 +6,8 @@ void PipelineManager2D::createPipelineLayout() {
 	VkPushConstantRange pushConstantRange{};
 	pushConstantRange.stageFlags = VK_SHADER_STAGE_VERTEX_BIT; // | VK_SHADER_STAGE_FRAGMENT_BIT
 	pushConstantRange.offset = 0;
-	pushConstantRange.size = sizeof(glm::mat4);
+	// TODO: fix size after adding uniform
+	pushConstantRange.size = sizeof(glm::mat4) * 2;
 
 	VkPipelineLayoutCreateInfo pipelineLayoutInfo{};
 	pipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
@@ -44,7 +45,7 @@ PipelineManager2D::~PipelineManager2D() {
 	vkDestroyPipelineLayout(mDevice.device(), mPipelineLayout, nullptr);
 }
 
-void PipelineManager2D::render(VkCommandBuffer commandBuffer, std::vector<SceneObject2D>& sceneObjects) {
+void PipelineManager2D::render(VkCommandBuffer commandBuffer, std::vector<SceneObject2D>& sceneObjects, const Camera2D& camera) {
 	mPipeline->bind(commandBuffer);
 	
 	for (SceneObject2D& sceneObject : sceneObjects) {
@@ -52,6 +53,7 @@ void PipelineManager2D::render(VkCommandBuffer commandBuffer, std::vector<SceneO
 
 		glm::mat4 modelMatrix = sceneObject.transform.calculateModelMatrix();
 		vkCmdPushConstants(commandBuffer, mPipelineLayout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(modelMatrix), &modelMatrix);
+		vkCmdPushConstants(commandBuffer, mPipelineLayout, VK_SHADER_STAGE_VERTEX_BIT, sizeof(modelMatrix), sizeof(camera.getProjectionMatix()), &camera.getProjectionMatix());
 
 		sceneObject.model->draw(commandBuffer);
 	}

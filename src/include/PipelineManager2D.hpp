@@ -4,6 +4,7 @@
 #include "Device.hpp"
 #include "Pipeline.hpp"
 #include "SceneObject2D.hpp"
+#include "Camera2D.hpp"
 
 #include <memory>
 
@@ -20,7 +21,7 @@ public:
 	PipelineManager2D(Device& device, VkRenderPass renderPass);
 	~PipelineManager2D();
 
-	void render(VkCommandBuffer commandBuffer, std::vector<SceneObject2D>& sceneObjects);
+	void render(VkCommandBuffer commandBuffer, std::vector<SceneObject2D>& sceneObjects, const Camera2D& camera);
 
 	PipelineManager2D(const PipelineManager2D& other) = delete;
 	PipelineManager2D& operator=(const PipelineManager2D& other) = delete;

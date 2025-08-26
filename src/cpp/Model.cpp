@@ -26,43 +26,6 @@ std::vector<VkVertexInputAttributeDescription> Vertex::getAttributeDescriptions(
 	return attributeDescriptions;
 }
 
-void Model::copyBuffer(VkBuffer srcBuffer, VkBuffer dstBuffer, VkDeviceSize size) {
-	VkCommandBufferAllocateInfo allocInfo{};
-	allocInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
-	allocInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
-	allocInfo.commandPool = mDevice.getCommandPool();
-	allocInfo.commandBufferCount = 1;
-
-	VkCommandBuffer commandBuffer;
-	if (vkAllocateCommandBuffers(mDevice.device(), &allocInfo, &commandBuffer) != VK_SUCCESS) {
-		throw std::runtime_error("Failed to allocate command buffers!");
-	}
-
-	VkCommandBufferBeginInfo beginInfo{};
-	beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
-	beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
-
-	vkBeginCommandBuffer(commandBuffer, &beginInfo);
-
-	VkBufferCopy copyRegion{};
-	copyRegion.srcOffset = 0;
-	copyRegion.dstOffset = 0;
-	copyRegion.size = size;
-	vkCmdCopyBuffer(commandBuffer, srcBuffer, dstBuffer, 1, &copyRegion);
-
-	vkEndCommandBuffer(commandBuffer);
-
-	VkSubmitInfo submitInfo{};
-	submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
-	submitInfo.commandBufferCount = 1;
-	submitInfo.pCommandBuffers = &commandBuffer;
-
-	vkQueueSubmit(mDevice.getGraphicsQueue(), 1, &submitInfo, VK_NULL_HANDLE);
-	vkQueueWaitIdle(mDevice.getGraphicsQueue());
-
-	vkFreeCommandBuffers(mDevice.device(), mDevice.getCommandPool(), 1, &commandBuffer);
-}
-
 // TODO: Create a custom allocator that splits up a single allocation among
 // many different objects by using the offset parameters or use the
 // VulkanMemoryAllocator library provided by the GPUOpen initiative.
@@ -72,42 +35,34 @@ Model::Model(Device& device, const std::vector<Vertex>& vertices) : mDevice{devi
 	mVertexCount = static_cast<uint32_t>(vertices.size());
 	VkDeviceSize bufferSize = sizeof(vertices[0]) * mVertexCount;
 
-	VkBuffer stagingBuffer;
-	VkDeviceMemory stagingBufferMemory;
-	mDevice.createBuffer(
+	Buffer stagingBuffer{
+		mDevice,
 		bufferSize,
 		VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
-		VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
-		stagingBuffer,
-		stagingBufferMemory);
+		VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT
+	};
 
-	void* data;
-	vkMapMemory(mDevice.device(), stagingBufferMemory, 0, bufferSize, 0, &data);
-	memcpy(data, vertices.data(), static_cast<size_t>(bufferSize));
-	vkUnmapMemory(mDevice.device(), stagingBufferMemory);
+	stagingBuffer.map();
+	stagingBuffer.writeToBuffer((void*)vertices.data(), bufferSize);
+	stagingBuffer.unmap();
 
-	mDevice.createBuffer(
+	mVertexBuffer = std::make_unique<Buffer>(
+		mDevice,
 		bufferSize,
 		VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
-		VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
-		mVertexBuffer,
-		mVertexBufferMemory);
+		VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
 
 	// copy data from host-visible (CPU-accessible) memory (RAM for dedicated
 	// GPUs) to device-local memory (VRAM for dedicated GPUs)
-	copyBuffer(stagingBuffer, mVertexBuffer, bufferSize);
-
-	vkDestroyBuffer(mDevice.device(), stagingBuffer, nullptr);
-	vkFreeMemory(mDevice.device(), stagingBufferMemory, nullptr);
+	stagingBuffer.copyDataTo(*mVertexBuffer);
 }
 
 Model::~Model() {
-	vkDestroyBuffer(mDevice.device(), mVertexBuffer, nullptr);
-	vkFreeMemory(mDevice.device(), mVertexBufferMemory, nullptr);
+
 }
 
 void Model::bind(VkCommandBuffer commandBuffer) {
-	VkBuffer buffers[] = { mVertexBuffer };
+	VkBuffer buffers[] = { mVertexBuffer->getBuffer()};
 	VkDeviceSize offsets[] = { 0 };
 	vkCmdBindVertexBuffers(commandBuffer, 0, 1, buffers, offsets);
 }

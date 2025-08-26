@@ -2,8 +2,11 @@
 #define MODEL_HPP
 
 #include "Device.hpp"
+#include "Buffer.hpp"
 
 #include "glm/glm.hpp"
+
+#include <memory>
 
 // TODO: rename to Vertex2D?
 struct Vertex {
@@ -17,11 +20,8 @@ struct Vertex {
 class Model {
 private:
 	Device& mDevice;
-	VkBuffer mVertexBuffer;
-	VkDeviceMemory mVertexBufferMemory;
+	std::unique_ptr<Buffer> mVertexBuffer;
 	uint32_t mVertexCount;
-
-	void copyBuffer(VkBuffer srcBuffer, VkBuffer dstBuffer, VkDeviceSize size);
 
 public:
 	Model(Device& device, const std::vector<Vertex>& vertices);

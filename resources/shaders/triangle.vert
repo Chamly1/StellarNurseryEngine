@@ -5,13 +5,13 @@ layout(location = 1) in vec3 inColor;
 
 layout(location = 0) out vec3 fragColor;
 
-layout(push_constant) uniform UBO {
+layout(push_constant) uniform ModelMatrix {
 	mat4 model;
 	mat4 proj;
-} ubo;
+} modelMatrix;
 
 void main() {
-	vec3 resPos = (ubo.proj * ubo.model * vec4(inPosition, 0.0, 1.0)).xyz;
+	vec3 resPos = (modelMatrix.proj * modelMatrix.model * vec4(inPosition, 0.0, 1.0)).xyz;
     gl_Position = vec4(resPos, 1.0);
     fragColor = inColor;
 }

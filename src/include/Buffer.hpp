@@ -11,21 +11,38 @@ private:
 	VkDeviceMemory mMemory = VK_NULL_HANDLE;
 
 	VkDeviceSize mBufferSize;
+	VkDeviceSize mAlignmentSize;
 	VkBufferUsageFlags mUsageFlags;
 	VkMemoryPropertyFlags mMemoryPropertyFlags;
+
+	VkDeviceSize getAlignment(VkDeviceSize instanceSize, VkDeviceSize minOffsetAlignment);
 
 public:
 	Buffer(Device& device,
 		VkDeviceSize bufferSize,
 		VkBufferUsageFlags usageFlags,
 		VkMemoryPropertyFlags memoryPropertyFlags);
+	// be aware of device.limits.properties.minUniformBufferOffsetAlignment
+	// TODO: add to asserts?
+	Buffer(Device& device,
+		VkDeviceSize instanceSize,
+		uint32_t instanceCount,
+		VkBufferUsageFlags usageFlags,
+		VkMemoryPropertyFlags memoryPropertyFlags,
+		VkDeviceSize minOffsetAlignment);
 	~Buffer();
 
 	VkResult map();
 	void unmap();
 
-	void writeToBuffer(void* data, VkDeviceSize size);
+	void write(void* data, VkDeviceSize size, VkDeviceSize offset = 0);
+	void writeByIndex(void* data, VkDeviceSize size, int index);
 	void copyDataTo(Buffer& other);
+
+	// be aware of device.limits.properties.NonCoherentAtomSize
+	// TODO: add to asserts?
+	VkResult flush(VkDeviceSize size, VkDeviceSize offset = 0);
+	VkResult flushByIndex(VkDeviceSize size, int index);
 
 	VkBuffer getBuffer() const;
 

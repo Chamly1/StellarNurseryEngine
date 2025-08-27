@@ -45,6 +45,8 @@ private:
 
 	VkCommandPool mCommandPool;
 
+	VkPhysicalDeviceProperties mPhysicalDeviceProperties;
+
 	static VKAPI_ATTR VkBool32 VKAPI_CALL debugCallback(
 		VkDebugUtilsMessageSeverityFlagBitsEXT messageSeverity,
 		VkDebugUtilsMessageTypeFlagsEXT messageType,
@@ -86,6 +88,8 @@ public:
 		VkMemoryPropertyFlags properties,
 		VkBuffer& buffer,
 		VkDeviceMemory& bufferMemory);
+
+	const VkPhysicalDeviceProperties& getPhysicalDeviceProperties() const;
 
 	Device(const Device& other) = delete;
 	Device& operator=(const Device& other) = delete;

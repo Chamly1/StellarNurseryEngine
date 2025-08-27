@@ -10,6 +10,6 @@ void Camera2D::setWindowSize(int width, int height) {
 	mProjectionMatrix = glm::ortho(0.f, static_cast<float>(width), static_cast<float>(height), 0.f, -1.f, 1.f);
 }
 
-const glm::mat4& Camera2D::getProjectionMatix() const {
+const glm::mat4& Camera2D::getProjectionMatrix() const {
 	return mProjectionMatrix;
 }

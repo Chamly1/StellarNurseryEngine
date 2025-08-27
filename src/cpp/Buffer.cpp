@@ -5,14 +5,36 @@
 #include <stdexcept>
 #include <iostream>
 
+VkDeviceSize Buffer::getAlignment(VkDeviceSize instanceSize, VkDeviceSize minOffsetAlignment) {
+	// only works when minOffsetAlignment is power of two
+	if (minOffsetAlignment > 0) {
+		return (instanceSize + minOffsetAlignment - 1) & ~(minOffsetAlignment - 1);
+	}
+	return instanceSize;
+}
+
 Buffer::Buffer(Device& device,
 	VkDeviceSize bufferSize,
 	VkBufferUsageFlags usageFlags,
-	VkMemoryPropertyFlags memoryPropertyFlags)
-	: mDevice{ device }
-	, mBufferSize{ bufferSize }
-	, mUsageFlags{ usageFlags }
-	, mMemoryPropertyFlags{ memoryPropertyFlags } {
+	VkMemoryPropertyFlags memoryPropertyFlags) :
+	mDevice{ device },
+	mBufferSize{ bufferSize },
+	mUsageFlags{ usageFlags },
+	mMemoryPropertyFlags{ memoryPropertyFlags } {
+	device.createBuffer(mBufferSize, usageFlags, memoryPropertyFlags, mBuffer, mMemory);
+}
+
+Buffer::Buffer(Device& device,
+	VkDeviceSize instanceSize,
+	uint32_t instanceCount,
+	VkBufferUsageFlags usageFlags,
+	VkMemoryPropertyFlags memoryPropertyFlags,
+	VkDeviceSize minOffsetAlignment) :
+	mDevice{ device },
+	mUsageFlags{ usageFlags },
+	mMemoryPropertyFlags{ memoryPropertyFlags } {
+	mAlignmentSize = getAlignment(instanceSize, minOffsetAlignment);
+	mBufferSize = mAlignmentSize * instanceCount;
 	device.createBuffer(mBufferSize, usageFlags, memoryPropertyFlags, mBuffer, mMemory);
 }
 
@@ -36,11 +58,19 @@ void Buffer::unmap() {
 	}
 }
 
-void Buffer::writeToBuffer(void* data, VkDeviceSize size) {
+void Buffer::write(void* data, VkDeviceSize size, VkDeviceSize offset) {
 	assert(mMapped && "Cannot copy to unmapped buffer");
-	assert(mBufferSize >= size && "Writing data larger than destunation buffer");
+	assert(mBufferSize >= (offset + size) && "Writing data larger than destunation buffer");
 
-	memcpy(mMapped, data, size);
+	void* dst = (uint8_t*)mMapped + offset;
+
+	memcpy(dst, data, size);
+}
+
+void Buffer::writeByIndex(void* data, VkDeviceSize size, int index) {
+	assert(size <= mAlignmentSize && "Writing data by index larger than alignment size");
+
+	write(data, size, mAlignmentSize * index);
 }
 
 void Buffer::copyDataTo(Buffer& other) {
@@ -82,6 +112,25 @@ void Buffer::copyDataTo(Buffer& other) {
 	vkQueueWaitIdle(mDevice.getGraphicsQueue());
 
 	vkFreeCommandBuffers(mDevice.device(), mDevice.getCommandPool(), 1, &commandBuffer);
+}
+
+VkResult Buffer::flush(VkDeviceSize size, VkDeviceSize offset = 0) {
+	assert(mMapped && "Cannot flush unmapped buffer");
+	assert(mBufferSize >= (offset + size) && "Flushing data larger than buffer");
+
+	VkMappedMemoryRange mappedRange = {};
+	mappedRange.sType = VK_STRUCTURE_TYPE_MAPPED_MEMORY_RANGE;
+	mappedRange.memory = mMemory;
+	mappedRange.offset = offset;
+	mappedRange.size = size;
+	
+	return vkFlushMappedMemoryRanges(mDevice.device(), 1, &mappedRange);
+}
+
+VkResult Buffer::flushByIndex(VkDeviceSize size, int index) {
+	assert(size <= mAlignmentSize && "Flushing data by index larger than alignment size");
+
+	return flush(size, mAlignmentSize * index);
 }
 
 VkBuffer Buffer::getBuffer() const { 

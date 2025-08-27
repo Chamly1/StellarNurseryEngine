@@ -43,7 +43,7 @@ Model::Model(Device& device, const std::vector<Vertex>& vertices) : mDevice{devi
 	};
 
 	stagingBuffer.map();
-	stagingBuffer.writeToBuffer((void*)vertices.data(), bufferSize);
+	stagingBuffer.write((void*)vertices.data(), bufferSize);
 	stagingBuffer.unmap();
 
 	mVertexBuffer = std::make_unique<Buffer>(

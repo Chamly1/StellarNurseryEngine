@@ -12,7 +12,7 @@ public:
 
 	void setWindowSize(int width, int height);
 
-	const glm::mat4& getProjectionMatix() const;
+	const glm::mat4& getProjectionMatrix() const;
 
 	Camera2D(const Camera2D& other) = delete;
 	Camera2D& operator=(const Camera2D& other) = delete;

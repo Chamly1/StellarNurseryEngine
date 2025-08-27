@@ -242,6 +242,8 @@ void Device::pickPhysicalDevice() {
 	if (mPhysicalDevice == VK_NULL_HANDLE) {
 		throw std::runtime_error("Failed to find suitable GPU!");
 	}
+
+	vkGetPhysicalDeviceProperties(mPhysicalDevice, &mPhysicalDeviceProperties);
 }
 
 void Device::createLogicalDevice() {
@@ -359,6 +361,7 @@ QueueFamilyIndices Device::findPhysicalQueueFamilies() {
 	return findQueueFamilies(mPhysicalDevice);
 }
 
+// TODO: move to Buffer class?
 void Device::createBuffer(
 	VkDeviceSize size,
 	VkBufferUsageFlags usage,
@@ -389,4 +392,8 @@ void Device::createBuffer(
 	}
 
 	vkBindBufferMemory(mDevice, buffer, bufferMemory, 0);
+}
+
+const VkPhysicalDeviceProperties& Device::getPhysicalDeviceProperties() const {
+	return mPhysicalDeviceProperties;
 }

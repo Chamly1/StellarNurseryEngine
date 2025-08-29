@@ -9,7 +9,7 @@ DescriptorSetLayout::Builder& DescriptorSetLayout::Builder::addBinding(
 	uint32_t binding,
 	VkDescriptorType descriptorType,
 	VkShaderStageFlags stageFlags,
-	uint32_t count = 1) {
+	uint32_t count) {
 	assert(mBindings.count(binding) == 0 && "Binding already in use");
 	VkDescriptorSetLayoutBinding layoutBinding{};
 	layoutBinding.binding = binding;

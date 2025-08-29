@@ -47,6 +47,13 @@ DescriptorWriter& DescriptorWriter::writeImage(uint32_t binding, VkDescriptorIma
 	return *this;
 }
 
+void DescriptorWriter::update(VkDescriptorSet& set) {
+	for (auto& write : mWrites) {
+		write.dstSet = set;
+	}
+	vkUpdateDescriptorSets(mPool.mDevice.device(), mWrites.size(), mWrites.data(), 0, nullptr);
+}
+
 bool DescriptorWriter::build(VkDescriptorSet& set) {
 	bool success = mPool.allocateDescriptorSet(mSetLayout.getDescriptorSetLayout(), set);
 	if (!success) {
@@ -54,11 +61,4 @@ bool DescriptorWriter::build(VkDescriptorSet& set) {
 	}
 	update(set);
 	return true;
-}
-
-void DescriptorWriter::update(VkDescriptorSet& set) {
-	for (auto& write : mWrites) {
-		write.dstSet = set;
-	}
-	vkUpdateDescriptorSets(mPool.mDevice.device(), mWrites.size(), mWrites.data(), 0, nullptr);
 }

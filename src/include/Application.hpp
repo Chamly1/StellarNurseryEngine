@@ -5,6 +5,7 @@
 #include "Device.hpp"
 #include "Renderer.hpp"
 #include "SceneObject2D.hpp"
+#include "Descriptor/DescriptorPool.hpp"
 
 #include <vector>
 
@@ -19,6 +20,7 @@ private:
 	Device mDevice{ mWindow };
 	Renderer mRenderer{ mWindow, mDevice };
 
+	std::unique_ptr<DescriptorPool> mDescriptorPool;
 	std::vector<SceneObject2D> mSceneObject2Ds;
 
 	void loadSceneObject2D();

@@ -16,8 +16,8 @@ public:
 	DescriptorWriter& writeBuffer(uint32_t binding, VkDescriptorBufferInfo* bufferInfo);
 	DescriptorWriter& writeImage(uint32_t binding, VkDescriptorImageInfo* imageInfo);
 
-	bool build(VkDescriptorSet& set);
 	void update(VkDescriptorSet& set);
+	bool build(VkDescriptorSet& set);
 
 	DescriptorWriter(const DescriptorWriter& other) = delete;
 	DescriptorWriter& operator=(const DescriptorWriter& other) = delete;

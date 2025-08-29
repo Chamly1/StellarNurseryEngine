@@ -14,14 +14,14 @@ private:
 	std::unique_ptr<Pipeline> mPipeline;
 	VkPipelineLayout mPipelineLayout;
 
-	void createPipelineLayout();
+	void createPipelineLayout(const std::vector<VkDescriptorSetLayout>& descriptorSetLayouts);
 	void createPipeline(VkRenderPass renderPass);
 
 public:
-	PipelineManager2D(Device& device, VkRenderPass renderPass);
+	PipelineManager2D(Device& device, VkRenderPass renderPass, const std::vector<VkDescriptorSetLayout>& descriptorSetLayouts);
 	~PipelineManager2D();
 
-	void render(VkCommandBuffer commandBuffer, std::vector<SceneObject2D>& sceneObjects, const Camera2D& camera);
+	void render(VkCommandBuffer commandBuffer, std::vector<SceneObject2D>& sceneObjects, const std::vector<VkDescriptorSet>& descriptorSets);
 
 	PipelineManager2D(const PipelineManager2D& other) = delete;
 	PipelineManager2D& operator=(const PipelineManager2D& other) = delete;

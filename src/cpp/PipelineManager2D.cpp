@@ -2,17 +2,16 @@
 
 #include <stdexcept>
 
-void PipelineManager2D::createPipelineLayout() {
+void PipelineManager2D::createPipelineLayout(const std::vector<VkDescriptorSetLayout>& descriptorSetLayouts) {
 	VkPushConstantRange pushConstantRange{};
 	pushConstantRange.stageFlags = VK_SHADER_STAGE_VERTEX_BIT; // | VK_SHADER_STAGE_FRAGMENT_BIT
 	pushConstantRange.offset = 0;
-	// TODO: fix size after adding uniform
-	pushConstantRange.size = sizeof(glm::mat4) * 2;
+	pushConstantRange.size = sizeof(glm::mat4);
 
 	VkPipelineLayoutCreateInfo pipelineLayoutInfo{};
 	pipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-	pipelineLayoutInfo.setLayoutCount = 0;
-	pipelineLayoutInfo.pSetLayouts = nullptr;
+	pipelineLayoutInfo.setLayoutCount = static_cast<uint32_t>(descriptorSetLayouts.size());
+	pipelineLayoutInfo.pSetLayouts = descriptorSetLayouts.data();
 	pipelineLayoutInfo.pushConstantRangeCount = 1;
 	pipelineLayoutInfo.pPushConstantRanges = &pushConstantRange;
 
@@ -34,10 +33,10 @@ void PipelineManager2D::createPipeline(VkRenderPass renderPass) {
 		pipelineConfig);
 }
 
-PipelineManager2D::PipelineManager2D(Device& device, VkRenderPass renderPass) :
+PipelineManager2D::PipelineManager2D(Device& device, VkRenderPass renderPass, const std::vector<VkDescriptorSetLayout>& descriptorSetLayouts) :
 	mDevice{device} {
 
-	createPipelineLayout();
+	createPipelineLayout(descriptorSetLayouts);
 	createPipeline(renderPass);
 }
 
@@ -45,15 +44,25 @@ PipelineManager2D::~PipelineManager2D() {
 	vkDestroyPipelineLayout(mDevice.device(), mPipelineLayout, nullptr);
 }
 
-void PipelineManager2D::render(VkCommandBuffer commandBuffer, std::vector<SceneObject2D>& sceneObjects, const Camera2D& camera) {
+void PipelineManager2D::render(VkCommandBuffer commandBuffer, std::vector<SceneObject2D>& sceneObjects, const std::vector<VkDescriptorSet>& descriptorSets) {
 	mPipeline->bind(commandBuffer);
-	
+
+	vkCmdBindDescriptorSets(
+		commandBuffer,
+		VK_PIPELINE_BIND_POINT_GRAPHICS,
+		mPipelineLayout,
+		0,
+		static_cast<uint32_t>(descriptorSets.size()),
+		descriptorSets.data(),
+		0,
+		nullptr
+	);
+
 	for (SceneObject2D& sceneObject : sceneObjects) {
 		sceneObject.model->bind(commandBuffer);
 
 		glm::mat4 modelMatrix = sceneObject.transform.calculateModelMatrix();
 		vkCmdPushConstants(commandBuffer, mPipelineLayout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(modelMatrix), &modelMatrix);
-		vkCmdPushConstants(commandBuffer, mPipelineLayout, VK_SHADER_STAGE_VERTEX_BIT, sizeof(modelMatrix), sizeof(camera.getProjectionMatix()), &camera.getProjectionMatix());
 
 		sceneObject.model->draw(commandBuffer);
 	}

@@ -114,7 +114,7 @@ void Buffer::copyDataTo(Buffer& other) {
 	vkFreeCommandBuffers(mDevice.device(), mDevice.getCommandPool(), 1, &commandBuffer);
 }
 
-VkResult Buffer::flush(VkDeviceSize size, VkDeviceSize offset = 0) {
+VkResult Buffer::flush(VkDeviceSize size, VkDeviceSize offset) {
 	assert(mMapped && "Cannot flush unmapped buffer");
 	assert(mBufferSize >= (offset + size) && "Flushing data larger than buffer");
 
@@ -135,6 +135,14 @@ VkResult Buffer::flushByIndex(VkDeviceSize size, int index) {
 
 VkBuffer Buffer::getBuffer() const { 
 	return mBuffer;
+}
+
+VkDescriptorBufferInfo Buffer::descriptorInfo() {
+	return VkDescriptorBufferInfo{
+		mBuffer,
+		0,
+		mBufferSize,
+	};
 }
 
 ///////////////////////////////////////

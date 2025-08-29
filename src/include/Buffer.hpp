@@ -46,6 +46,8 @@ public:
 
 	VkBuffer getBuffer() const;
 
+	VkDescriptorBufferInfo descriptorInfo();
+
 	Buffer(const Buffer& other) = delete;
 	Buffer& operator=(const Buffer& other) = delete;
 	Buffer(Buffer&& other) = delete;

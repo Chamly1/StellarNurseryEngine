@@ -8,7 +8,18 @@ DescriptorWriter::DescriptorWriter(DescriptorSetLayout& setLayout, DescriptorPoo
 
 }
 
-DescriptorWriter& DescriptorWriter::writeBuffer(uint32_t binding, VkDescriptorBufferInfo* bufferInfo) {
+void DescriptorWriter::update(VkDescriptorSet& set) {
+	for (auto& write : mWrites) {
+		write.dstSet = set;
+	}
+	vkUpdateDescriptorSets(mPool.mDevice.device(), mWrites.size(), mWrites.data(), 0, nullptr);
+}
+
+DescriptorWriter DescriptorWriter::create(DescriptorSetLayout& setLayout, DescriptorPool& pool) {
+	return DescriptorWriter(setLayout, pool);
+}
+
+DescriptorWriter&& DescriptorWriter::writeBuffer(uint32_t binding, VkDescriptorBufferInfo* bufferInfo) && {
 	assert(mSetLayout.mBindings.count(binding) == 1 && "Layout does not contain specified binding");
 
 	auto& bindingDescription = mSetLayout.mBindings[binding];
@@ -24,10 +35,10 @@ DescriptorWriter& DescriptorWriter::writeBuffer(uint32_t binding, VkDescriptorBu
 	write.descriptorCount = 1;
 
 	mWrites.push_back(write);
-	return *this;
+	return std::move(*this);
 }
 
-DescriptorWriter& DescriptorWriter::writeImage(uint32_t binding, VkDescriptorImageInfo* imageInfo) {
+DescriptorWriter&& DescriptorWriter::writeImage(uint32_t binding, VkDescriptorImageInfo* imageInfo) && {
 	assert(mSetLayout.mBindings.count(binding) == 1 && "Layout does not contain specified binding");
 
 	auto& bindingDescription = mSetLayout.mBindings[binding];
@@ -44,14 +55,7 @@ DescriptorWriter& DescriptorWriter::writeImage(uint32_t binding, VkDescriptorIma
 	write.descriptorCount = 1;
 
 	mWrites.push_back(write);
-	return *this;
-}
-
-void DescriptorWriter::update(VkDescriptorSet& set) {
-	for (auto& write : mWrites) {
-		write.dstSet = set;
-	}
-	vkUpdateDescriptorSets(mPool.mDevice.device(), mWrites.size(), mWrites.data(), 0, nullptr);
+	return std::move(*this);
 }
 
 bool DescriptorWriter::build(VkDescriptorSet& set) {

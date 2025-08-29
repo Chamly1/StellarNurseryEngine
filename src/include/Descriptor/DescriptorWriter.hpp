@@ -10,19 +10,23 @@ private:
 	DescriptorPool& mPool;
 	std::vector<VkWriteDescriptorSet> mWrites;
 
-public:
 	DescriptorWriter(DescriptorSetLayout& setLayout, DescriptorPool& pool);
-
-	DescriptorWriter& writeBuffer(uint32_t binding, VkDescriptorBufferInfo* bufferInfo);
-	DescriptorWriter& writeImage(uint32_t binding, VkDescriptorImageInfo* imageInfo);
-
 	void update(VkDescriptorSet& set);
+
+public:
+	
+	static DescriptorWriter create(DescriptorSetLayout& setLayout, DescriptorPool& pool);
+
+	DescriptorWriter&& writeBuffer(uint32_t binding, VkDescriptorBufferInfo* bufferInfo) &&;
+	DescriptorWriter&& writeImage(uint32_t binding, VkDescriptorImageInfo* imageInfo) &&;
+	
 	bool build(VkDescriptorSet& set);
+
+	DescriptorWriter(DescriptorWriter&& other) = default;
+	DescriptorWriter& operator=(DescriptorWriter&& other) = default;
 
 	DescriptorWriter(const DescriptorWriter& other) = delete;
 	DescriptorWriter& operator=(const DescriptorWriter& other) = delete;
-	DescriptorWriter(DescriptorWriter&& other) = delete;
-	DescriptorWriter& operator=(DescriptorWriter&& other) = delete;
 
 };
 

@@ -63,7 +63,7 @@ void Application::run() {
 	std::vector<VkDescriptorSet> descriptorSets(SwapChain::MAX_FRAMES_IN_FLIGHT);
 	for (int i = 0; i < SwapChain::MAX_FRAMES_IN_FLIGHT; i++) {
 		VkDescriptorBufferInfo descriptorBufferInfo = ubo2DBuffers[i]->descriptorInfo();
-		DescriptorWriter(*descriptorSetLayout, *mDescriptorPool)
+		DescriptorWriter::create(*descriptorSetLayout, *mDescriptorPool)
 			.writeBuffer(0, &descriptorBufferInfo)
 			.build(descriptorSets[i]);
 	}
